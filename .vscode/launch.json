@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Launch MainConsole",
+            "request": "launch",
+            "mainClass": "MainConsole",
+            "projectName": "JDBC practica",
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal",
+            "preLaunchTask": "compileJava"
+        }
+    ]
+}
+            "projectName": "JDBC practica",
+            "cwd": "${workspaceFolder}/src",
+            "console": "integratedTerminal"
+        }
+    ]
+}
