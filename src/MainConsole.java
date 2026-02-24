@@ -9,11 +9,17 @@ public class MainConsole {
         int opcio = 0;
 
         do {
-            System.out.println("\n--- CRUD VISITES MÈDIQUES ---");
-            System.out.println("1. Afegir Visita");
-            System.out.println("2. Veure totes les visites");
-            System.out.println("3. Sortir");
-            System.out.print("Tria una opció: ");
+            System.out.println("\n╔═════════════════════════════════════╗");
+            System.out.println("║     CRUD VISITES MÈDIQUES          ║");
+            System.out.println("╠═════════════════════════════════════╣");
+            System.out.println("║ 1. Afegir Visita                    ║");
+            System.out.println("║ 2. Veure totes les visites          ║");
+            System.out.println("║ 3. Buscar visita per ID             ║");
+            System.out.println("║ 4. Actualitzar Visita               ║");
+            System.out.println("║ 5. Eliminar Visita                  ║");
+            System.out.println("║ 6. Sortir                           ║");
+            System.out.println("╚═════════════════════════════════════╝");
+            System.out.print("Tria una opció (1-6): ");
             
             try {
                 opcio = scanner.nextInt();
@@ -27,25 +33,34 @@ public class MainConsole {
                         veureTotes(repo);
                         break;
                     case 3:
-                        System.out.println("Sortint...");
+                        buscarPerID(scanner, repo);
+                        break;
+                    case 4:
+                        actualitzarVisita(scanner, repo);
+                        break;
+                    case 5:
+                        eliminarVisita(scanner, repo);
+                        break;
+                    case 6:
+                        System.out.println("✅ Sortint...");
                         break;
                     default:
-                        System.out.println("Opció invàlida. Introdueix un número entre 1-3.");
+                        System.out.println("❌ Opció invàlida. Introdueix un número entre 1-6.");
                 }
             } catch (java.util.InputMismatchException e) {
-                System.out.println("❌ Error: Introdueix un número vàlid (1-3).");
+                System.out.println("❌ Error: Introdueix un número vàlid (1-6).");
                 if (scanner.hasNextLine()) {
                     scanner.nextLine(); // Limpiar el buffer
                 }
                 opcio = 0;
             } catch (java.util.NoSuchElementException e) {
                 System.out.println("\n✅ Programa tancat.");
-                opcio = 3;
+                opcio = 6;
             } catch (Exception e) {
                 System.out.println("❌ Error inespesat: " + e.getMessage());
-                opcio = 3;
+                opcio = 6;
             }
-        } while (opcio != 3);
+        } while (opcio != 6);
         
         scanner.close();
     }
@@ -113,6 +128,122 @@ public class MainConsole {
             }
         } catch (Exception e) {
             System.out.println("❌ Error al recuperar les visites: " + e.getMessage());
+        }
+    }
+
+    private static void buscarPerID(Scanner scanner, VisitaMedicaRepository repo) {
+        try {
+            System.out.print("Introdueix l'ID de la visita: ");
+            int id = scanner.nextInt();
+            scanner.nextLine(); // Limpiar el buffer
+
+            VisitaMedica visita = repo.obtenirPerID(id);
+            if (visita != null) {
+                System.out.println("\n--- VISITA TROBADA ---");
+                System.out.println(visita);
+            } else {
+                System.out.println("❌ No es va trobar cap visita amb ID: " + id);
+            }
+        } catch (java.util.InputMismatchException e) {
+            System.out.println("❌ L'ID ha de ser un número enter vàlid.");
+            scanner.nextLine(); // Limpiar el buffer
+        } catch (Exception e) {
+            System.out.println("❌ Error al buscar la visita: " + e.getMessage());
+        }
+    }
+
+    private static void actualitzarVisita(Scanner scanner, VisitaMedicaRepository repo) {
+        try {
+            System.out.print("Introdueix l'ID de la visita a actualitzar: ");
+            int id = scanner.nextInt();
+            scanner.nextLine(); // Limpiar el buffer
+
+            VisitaMedica visitaExistent = repo.obtenirPerID(id);
+            if (visitaExistent == null) {
+                System.out.println("❌ No es va trobar cap visita amb ID: " + id);
+                return;
+            }
+
+            System.out.println("\n--- DADES ACTUALS ---");
+            System.out.println(visitaExistent);
+            System.out.println("\n--- INTRODUEIX LES NOVES DADES ---");
+
+            System.out.print("Nom del pacient (ENTER per mantenir '" + visitaExistent.getNomPacient() + "'): ");
+            String pacient = scanner.nextLine().trim();
+            if (pacient.isEmpty()) {
+                pacient = visitaExistent.getNomPacient();
+            }
+
+            System.out.print("Nom del metge (ENTER per mantenir '" + visitaExistent.getNomMetge() + "'): ");
+            String metge = scanner.nextLine().trim();
+            if (metge.isEmpty()) {
+                metge = visitaExistent.getNomMetge();
+            }
+
+            LocalDate data = visitaExistent.getData();
+            boolean dataValida = false;
+            while (!dataValida) {
+                System.out.print("Data (YYYY-MM-DD, ENTER per mantenir '" + data + "'): ");
+                String dataStr = scanner.nextLine().trim();
+                if (dataStr.isEmpty()) {
+                    dataValida = true;
+                } else {
+                    try {
+                        data = LocalDate.parse(dataStr);
+                        dataValida = true;
+                    } catch (DateTimeParseException e) {
+                        System.out.println("❌ Format invàlid. Utilitza YYYY-MM-DD");
+                    }
+                }
+            }
+
+            System.out.print("Diagnòstic (ENTER per mantenir '" + visitaExistent.getDiagnostic() + "'): ");
+            String diag = scanner.nextLine().trim();
+            if (diag.isEmpty()) {
+                diag = visitaExistent.getDiagnostic();
+            }
+
+            VisitaMedica visitaActualitzada = new VisitaMedica(id, pacient, metge, data, diag);
+            repo.actualitzar(visitaActualitzada);
+            System.out.println("✅ Visita actualitzada correctament.");
+
+        } catch (java.util.InputMismatchException e) {
+            System.out.println("❌ Error: L'ID ha de ser un número enter vàlid.");
+            scanner.nextLine(); // Limpiar el buffer
+        } catch (Exception e) {
+            System.out.println("❌ Error al actualitzar la visita: " + e.getMessage());
+        }
+    }
+
+    private static void eliminarVisita(Scanner scanner, VisitaMedicaRepository repo) {
+        try {
+            System.out.print("Introdueix l'ID de la visita a eliminar: ");
+            int id = scanner.nextInt();
+            scanner.nextLine(); // Limpiar el buffer
+
+            VisitaMedica visita = repo.obtenirPerID(id);
+            if (visita == null) {
+                System.out.println("❌ No es va trobar cap visita amb ID: " + id);
+                return;
+            }
+
+            System.out.println("\n--- VISITA A ELIMINAR ---");
+            System.out.println(visita);
+            System.out.print("\n¿Estàs segur que vols eliminar aquesta visita? (S/N): ");
+            String confirmacio = scanner.nextLine().trim().toUpperCase();
+
+            if (confirmacio.equals("S")) {
+                repo.eliminar(id);
+                System.out.println("✅ Visita eliminada correctament.");
+            } else {
+                System.out.println("ℹ️ Operació cancel·lada.");
+            }
+
+        } catch (java.util.InputMismatchException e) {
+            System.out.println("❌ Error: L'ID ha de ser un número enter vàlid.");
+            scanner.nextLine(); // Limpiar el buffer
+        } catch (Exception e) {
+            System.out.println("❌ Error al eliminar la visita: " + e.getMessage());
         }
     }
 }
